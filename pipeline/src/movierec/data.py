@@ -41,13 +41,13 @@ def sha256_of(path: Path) -> str:
 
 
 def _ssl_context() -> ssl.SSLContext:
-    """The default trust store plus the CA that files.grouplens.org chains to.
+    """The default trust store plus the CAs that files.grouplens.org chains to.
 
-    Partial-chain mode lets that CA act as a trust anchor even though it is
-    cross-signed rather than self-signed. See GROUPLENS_CA_PEM in config.
+    Partial-chain mode lets those CAs act as trust anchors even though they are
+    cross-signed rather than self-signed. See GROUPLENS_CA_PEMS in config.
     """
     context = ssl.create_default_context()
-    context.load_verify_locations(cadata=config.GROUPLENS_CA_PEM)
+    context.load_verify_locations(cadata="".join(config.GROUPLENS_CA_PEMS))
     context.verify_flags |= ssl.VERIFY_X509_PARTIAL_CHAIN
     return context
 

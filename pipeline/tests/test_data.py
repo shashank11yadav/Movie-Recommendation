@@ -60,10 +60,12 @@ def test_fetch_refuses_plain_http(tmp_path: Path) -> None:
         data._fetch("http://example.com/x.zip", tmp_path / "x", 10)
 
 
-def test_grouplens_ca_matches_its_pinned_fingerprint() -> None:
-    der = ssl.PEM_cert_to_DER_cert(config.GROUPLENS_CA_PEM)
-    assert hashlib.sha256(der).hexdigest() == config.GROUPLENS_CA_SHA256
+def test_grouplens_cas_match_their_pinned_fingerprints_and_are_loaded() -> None:
+    ders = [ssl.PEM_cert_to_DER_cert(pem) for pem in config.GROUPLENS_CA_PEMS]
+    assert tuple(hashlib.sha256(der).hexdigest() for der in ders) == config.GROUPLENS_CA_SHA256
     context = data._ssl_context()
+    loaded = context.get_ca_certs(binary_form=True)
+    assert all(der in loaded for der in ders)
     assert context.verify_mode == ssl.CERT_REQUIRED
     assert context.check_hostname
 
